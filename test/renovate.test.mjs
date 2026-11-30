@@ -22,36 +22,56 @@ const { applyPackageRules } = await import(pathToFileURL(join(renovateDirectory,
 const source = JSON5.parse(readFileSync(new URL('../renovate.json5', import.meta.url), 'utf8'));
 const aggressive = JSON5.parse(readFileSync(new URL('../aggressive.json5', import.meta.url), 'utf8'));
 
-for (const [name, policy, isAggressive] of [
-  ['baseline', source, false],
-  ['aggressive', mergeChildConfig(source, aggressive), true],
-]) {
+// This repository is the only one that matches its repository-scoped rules.
+const thisRepository = 'stanlemon/javascript';
+
+async function resolvePolicy(policy) {
   const { config: resolved } = await resolveConfigPresets(policy);
-  const config = mergeChildConfig(getConfig(), resolved);
+  return mergeChildConfig(getConfig(), resolved);
+}
 
+const baselineConfig = await resolvePolicy(source);
+const aggressiveConfig = await resolvePolicy(mergeChildConfig(source, aggressive));
+
+// Evaluate one update against a resolved policy. The default repository is a
+// consumer of the presets, not this repository.
+function evaluatePolicy(config, overrides = {}) {
+  return applyPackageRules({
+    ...structuredClone(config),
+    repository: 'example/consumer',
+    manager: 'npm', datasource: 'npm', depType: 'dependencies',
+    depName: 'example-package', packageName: 'example-package',
+    currentVersion: '2.0.0', updateType: 'minor', ...overrides,
+  });
+}
+
+function assertCiGate(result) {
+  assert.equal(result.ignoreTests, false, 'CI failures must block automerge');
+  assert.equal(result.internalChecksAsSuccess, false, 'release age alone must not enable automerge');
+  assert.equal(result.platformAutomerge, false, 'Renovate must enforce these rules');
+}
+
+const majorDependencies = [
+  { manager: 'npm', datasource: 'npm', packageName: '@testing-library/jest-dom', depType: 'devDependencies' },
+  { manager: 'npm', datasource: 'npm', packageName: 'react' },
+  { manager: 'maven', datasource: 'maven', packageName: 'com.google.guava:guava' },
+  { manager: 'github-actions', datasource: 'github-tags', packageName: 'actions/checkout' },
+  { manager: 'pip_requirements', datasource: 'pypi', packageName: 'spacy' },
+];
+
+const renovateTool = {
+  manager: 'npm', datasource: 'npm', depType: 'devDependencies',
+  depName: 'renovate', packageName: 'renovate', currentVersion: '44.260.0',
+};
+
+for (const [name, config, isAggressive] of [
+  ['baseline', baselineConfig, false],
+  ['aggressive', aggressiveConfig, true],
+]) {
   describe(name, () => {
-    async function evaluate(overrides = {}) {
-      return applyPackageRules({
-        ...structuredClone(config),
-        manager: 'npm', datasource: 'npm', depType: 'dependencies',
-        depName: 'example-package', packageName: 'example-package',
-        currentVersion: '2.0.0', updateType: 'minor', ...overrides,
-      });
-    }
+    const evaluate = (overrides) => evaluatePolicy(config, overrides);
 
-    function assertCiGate(result) {
-      assert.equal(result.ignoreTests, false, 'CI failures must block automerge');
-      assert.equal(result.internalChecksAsSuccess, false, 'release age alone must not enable automerge');
-      assert.equal(result.platformAutomerge, false, 'Renovate must enforce these rules');
-    }
-
-    for (const dependency of [
-      { manager: 'npm', datasource: 'npm', packageName: '@testing-library/jest-dom', depType: 'devDependencies' },
-      { manager: 'npm', datasource: 'npm', packageName: 'react' },
-      { manager: 'maven', datasource: 'maven', packageName: 'com.google.guava:guava' },
-      { manager: 'github-actions', datasource: 'github-tags', packageName: 'actions/checkout' },
-      { manager: 'pip_requirements', datasource: 'pypi', packageName: 'spacy' },
-    ]) {
+    for (const dependency of majorDependencies) {
       test(`${dependency.packageName} majors ${isAggressive ? 'merge after the soak' : 'require manual review'}`, async () => {
         const result = await evaluate({ ...dependency, depName: dependency.packageName, updateType: 'major' });
         assert.equal(result.automerge, isAggressive);
@@ -134,3 +154,46 @@ for (const [name, policy, isAggressive] of [
     });
   });
 }
+
+describe('stanlemon/javascript repository', () => {
+  const evaluate = (overrides) => evaluatePolicy(baselineConfig, { repository: thisRepository, ...overrides });
+
+  for (const dependency of majorDependencies) {
+    test(`${dependency.packageName} majors follow the aggressive preset`, async () => {
+      const update = { ...dependency, depName: dependency.packageName, updateType: 'major' };
+      const result = await evaluate(update);
+      const expected = await evaluatePolicy(aggressiveConfig, update);
+      for (const key of ['automerge', 'automergeType', 'minimumReleaseAge', 'minimumReleaseAgeBehaviour', 'rebaseWhen', 'schedule']) {
+        assert.deepEqual(result[key], expected[key], key);
+      }
+      assert.equal(result.automerge, true);
+      assertCiGate(result);
+    });
+  }
+
+  test('Node runtime majors still require review after seven months', async () => {
+    const result = await evaluate({ manager: 'nvm', datasource: 'node-version', depName: 'node', packageName: 'node', currentVersion: '24.0.0', updateType: 'major' });
+    assert.equal(result.automerge, false);
+    assert.equal(result.minimumReleaseAge, '7 months');
+    assertCiGate(result);
+  });
+
+  for (const updateType of ['major', 'minor', 'patch']) {
+    test(`Renovate tool ${updateType} updates merge through a PR as soon as CI passes`, async () => {
+      const result = await evaluate({ ...renovateTool, updateType });
+      assert.equal(result.automerge, true);
+      assert.equal(result.automergeType, 'pr');
+      assert.equal(result.minimumReleaseAge, null);
+      assert.deepEqual(result.schedule, ['at any time']);
+      assert.equal(result.groupName, null, 'the tool must not wait on a shared group');
+      assert.equal(result.rebaseWhen, 'behind-base-branch');
+      assertCiGate(result);
+    });
+  }
+
+  test('other repositories keep the baseline review for Renovate tool majors', async () => {
+    const result = await evaluatePolicy(baselineConfig, { ...renovateTool, updateType: 'major' });
+    assert.equal(result.automerge, false);
+    assert.equal(result.minimumReleaseAge, '3 days');
+  });
+});

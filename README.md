@@ -33,6 +33,8 @@ Node.js runtime majors still require review after seven months. The baseline rul
 
 Keep the baseline alone for repositories that need manual review of major updates. Remove the aggressive entry to return to that policy. Repository-level rules apply after presets and can override these safeguards.
 
+This repository follows the aggressive policy for its own dependencies. Renovate reads `renovate.json5` as the configuration for this repository. Rules at the end of that file match only `stanlemon/javascript`, so they do not change the behavior for consumers. One rule copies the aggressive major rule. If the two rules drift apart, the tests fail. Another rule merges every update to the `renovate` development dependency, majors included, with no release-age delay. CI must pass first. The behavior tests call Renovate internals, so that version must follow the hosted Renovate release.
+
 Run `npm ci` to install the locked validation tool, then `npm run renovate:check` from the repository root to make sure that both preset schemas are correct and to test both policies. Both checks use the exact Renovate development dependency. Renovate manages updates to that version through `package.json` and `package-lock.json`. `npm run renovate:validate` runs only the schema validator. `npm test` runs only the behavior scenarios.
 
 Tooling overrides select the advisory fixes for affected glob and minimatch versions. They leave older, unaffected callback-based glob consumers unchanged. The schema and behavior checks make sure that this installation works.
