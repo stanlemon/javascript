@@ -322,5 +322,39 @@
       groupName: 'review-required maintenance updates',
       groupSlug: 'review-maintenance',
     },
+    // Rules for this repository only. Renovate reads renovate.json5 as this
+    // repository's own configuration, and it caches the configuration file
+    // name, so a separate renovate.json is not reliably picked up. Each rule
+    // matches only stanlemon/javascript, so consumers of this preset never
+    // see a behavior change.
+    {
+      // Keep this rule identical to aggressive.json5. The tests compare the
+      // two policies, so drift fails CI.
+      description: 'This repository uses the aggressive major policy.',
+      matchRepositories: ['stanlemon/javascript'],
+      matchUpdateTypes: ['major'],
+      matchDatasources: ['!node-version'],
+      minimumReleaseAge: '21 days',
+      minimumReleaseAgeBehaviour: 'timestamp-required',
+      automerge: true,
+      automergeType: 'pr',
+      rebaseWhen: 'behind-base-branch',
+    },
+    {
+      // The tests drive Renovate internals, so they must track the Renovate
+      // release that the hosted app runs. Merge every update, majors
+      // included, as soon as CI passes. Use PR automerge because branch
+      // automerge stops when a PR already exists.
+      description: 'Merge Renovate validation tool updates in this repository as soon as CI passes.',
+      matchRepositories: ['stanlemon/javascript'],
+      matchDatasources: ['npm'],
+      matchPackageNames: ['renovate'],
+      minimumReleaseAge: null,
+      schedule: ['at any time'],
+      groupName: null,
+      automerge: true,
+      automergeType: 'pr',
+      rebaseWhen: 'behind-base-branch',
+    },
   ],
 }
