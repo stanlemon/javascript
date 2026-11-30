@@ -4,7 +4,7 @@ This repository maintains a shared Renovate configuration. All npm packages and 
 
 ## Renovate
 
-The [shared Renovate configuration](renovate.json5) starts from `config:best-practices`. It groups related dependencies and merges stable minor and patch updates when checks pass. Major updates require review. Security fixes can merge automatically when checks pass.
+The [shared Renovate configuration](renovate.json5) starts from `config:best-practices`. It groups related dependencies. If checks pass, Renovate merges stable minor and patch updates. Major updates require review. If checks pass, security fixes can merge automatically.
 
 Add this entry to your repository's `renovate.json`:
 
@@ -33,11 +33,11 @@ Node.js runtime majors still require review after seven months. The baseline rul
 
 Keep the baseline alone for repositories that need manual review of major updates. Remove the aggressive entry to return to that policy. Repository-level rules apply after presets and can override these safeguards.
 
-Run `npm ci` to install the locked validation tool, then `npm run renovate:check` from the repository root to validate both preset schemas and test both policies. Both checks use the exact Renovate development dependency; Renovate manages updates to that version through `package.json` and `package-lock.json`. `npm run renovate:validate` runs only the schema validator; `npm test` runs only the behavior scenarios.
+Run `npm ci` to install the locked validation tool, then `npm run renovate:check` from the repository root to make sure that both preset schemas are correct and to test both policies. Both checks use the exact Renovate development dependency. Renovate manages updates to that version through `package.json` and `package-lock.json`. `npm run renovate:validate` runs only the schema validator. `npm test` runs only the behavior scenarios.
 
-Tooling overrides select the advisory fixes for affected glob and minimatch versions. They leave older, unaffected callback-based glob consumers unchanged. The schema and behavior checks validate this installation.
+Tooling overrides select the advisory fixes for affected glob and minimatch versions. They leave older, unaffected callback-based glob consumers unchanged. The schema and behavior checks make sure that this installation works.
 
-The scenarios cover manual and aggressive major upgrades, stable and pre-1.0 updates, Node runtime majors, peers, maintenance, and security fixes. They resolve Renovate defaults and built-in presets before applying its real package rules, so valid config changes that alter these policies fail CI.
+The scenarios cover manual and aggressive major upgrades, stable and pre-1.0 updates, Node runtime majors, peers, maintenance, and security fixes. They resolve Renovate defaults and built-in presets before applying its real package rules, so valid configuration changes that alter these policies fail CI.
 
 ## Deprecated Projects
 
