@@ -89,9 +89,12 @@
   // - this keeps larger/riskier dependency work out of the weekday flow for
   //   personal projects
   //
-  // Fast-path rules below intentionally override this with `at any time` so
-  // low-risk updates can land promptly after their soak period whenever CI
-  // passes.
+  // Fast-path rules below intentionally override this with a single early
+  // Monday window (`before 6am on monday`) so low-risk updates land together
+  // once a week, after their soak period and passing CI. A narrow weekly
+  // window keeps Renovate from pushing and rebasing branches (and re-running
+  // CI, which bills Actions minutes in private repos) every time a new
+  // release or digest appears.
   //
   // Cron format here is:
   // - minute hour day-of-month month day-of-week
@@ -160,12 +163,13 @@
       // This is the main behavior change in the config.
       //
       // For stable semver dependencies already on 1.0.0 or newer:
-      // - create a Renovate branch immediately
+      // - create a Renovate branch during the weekly fast-path window
       // - wait for the shorter fast-path release age below
       // - run CI on that branch
       // - merge directly into `main` with no PR if CI passes
-      // - do this at any time so small safe updates do not wait for the
-      //   weekend review window
+      // - do this in the early Monday window so small safe updates do not
+      //   wait for the weekend review window, but also do not trigger CI
+      //   throughout the week
       //
       // This rule is intentionally not limited to npm. If Renovate can classify
       // an update as `minor` or `patch`, this is the default fast path unless a
@@ -191,7 +195,7 @@
       // updates; anything riskier is handled by later, narrower rules.
       minimumReleaseAge: '3 days',
       schedule: [
-        'at any time',
+        'before 6am on monday',
       ],
       automerge: true,
       automergeType: 'branch',
@@ -244,7 +248,7 @@
       groupSlug: 'github-actions',
       minimumReleaseAge: '3 days',
       schedule: [
-        'at any time',
+        'before 6am on monday',
       ],
       automerge: true,
       automergeType: 'branch',
@@ -302,7 +306,7 @@
       ],
       minimumReleaseAge: '3 days',
       schedule: [
-        'at any time',
+        'before 6am on monday',
       ],
       automerge: true,
       automergeType: 'branch',

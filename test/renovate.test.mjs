@@ -72,7 +72,7 @@ for (const [name, policy, isAggressive] of [
         assert.equal(result.automerge, true);
         assert.equal(result.automergeType, 'branch');
         assert.equal(result.minimumReleaseAge, '3 days');
-        assert.deepEqual(result.schedule, ['at any time']);
+        assert.deepEqual(result.schedule, ['before 6am on monday']);
         assertCiGate(result);
       });
       test(`pre-1.0 ${updateType} updates remain manual`, async () => {
