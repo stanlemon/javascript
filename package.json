@@ -6,7 +6,7 @@
     "renovate:check": "npm run renovate:validate && npm test"
   },
   "devDependencies": {
-    "renovate": "45.11.2"
+    "renovate": "45.12.1"
   },
   "overrides": {
     "glob@>=9.0.0 <14.0.2": "14.0.2",
