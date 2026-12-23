@@ -323,9 +323,11 @@
       groupName: 'review-required maintenance updates',
       groupSlug: 'review-maintenance',
     },
-    // This rule applies to this repository only. It matches only
-    // stanlemon/javascript, so consumers of this preset never see a behavior
-    // change. Put other repository-only rules in renovate.json.
+    // Rules for this repository only. Renovate reads renovate.json5 as this
+    // repository's own configuration, and it caches the configuration file
+    // name, so a separate renovate.json is not reliably picked up. Each rule
+    // matches only stanlemon/javascript, so consumers of this preset never
+    // see a behavior change.
     {
       // Keep this rule identical to aggressive.json5. The tests compare the
       // two policies, so drift fails CI.
@@ -337,6 +339,22 @@
       minimumReleaseAgeBehaviour: 'timestamp-required',
       automerge: true,
       automergeType: 'pr',
+      rebaseWhen: 'behind-base-branch',
+    },
+    {
+      // The tests drive Renovate internals, so they must track the Renovate
+      // release that the hosted app runs. Merge every update, majors
+      // included, directly into main three days after release when CI passes.
+      // Renovate opens a PR only if it cannot merge the branch.
+      description: 'Merge Renovate validation tool updates in this repository without a PR after three days.',
+      matchRepositories: ['stanlemon/javascript'],
+      matchDatasources: ['npm'],
+      matchPackageNames: ['renovate'],
+      minimumReleaseAge: '3 days',
+      schedule: ['at any time'],
+      groupName: null,
+      automerge: true,
+      automergeType: 'branch',
       rebaseWhen: 'behind-base-branch',
     },
   ],

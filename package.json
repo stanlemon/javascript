@@ -1,12 +1,12 @@
 {
   "private": true,
   "scripts": {
-    "renovate:validate": "renovate-config-validator --strict --no-global renovate.json renovate.json5 aggressive.json5",
+    "renovate:validate": "renovate-config-validator --strict --no-global renovate.json5 aggressive.json5",
     "test": "node --test test/renovate.test.mjs",
     "renovate:check": "npm run renovate:validate && npm test"
   },
   "devDependencies": {
-    "renovate": "45.49.3"
+    "renovate": "45.49.6"
   },
   "overrides": {
     "glob@>=9.0.0 <14.0.6": "14.0.6",
