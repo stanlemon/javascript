@@ -20,9 +20,10 @@ const { resolveConfigPresets } = await import(pathToFileURL(join(renovateDirecto
 const { mergeChildConfig } = await import(pathToFileURL(join(renovateDirectory, 'config/utils.js')));
 const { applyPackageRules } = await import(pathToFileURL(join(renovateDirectory, 'util/package-rules/index.js')));
 const source = JSON5.parse(readFileSync(new URL('../renovate.json5', import.meta.url), 'utf8'));
+const { extends: repositoryPresets, ...repositoryRules } = JSON.parse(readFileSync(new URL('../renovate.json', import.meta.url), 'utf8'));
 const aggressive = JSON5.parse(readFileSync(new URL('../aggressive.json5', import.meta.url), 'utf8'));
 
-// This repository is the only one that matches its repository-scoped rules.
+// This repository is the only one that matches the repository-scoped rule.
 const thisRepository = 'stanlemon/javascript';
 
 async function resolvePolicy(policy) {
@@ -31,6 +32,8 @@ async function resolvePolicy(policy) {
 }
 
 const baselineConfig = await resolvePolicy(source);
+// Apply renovate.json on top of the local shared configuration, not the published one.
+const repositoryConfig = await resolvePolicy(mergeChildConfig(source, repositoryRules));
 const aggressiveConfig = await resolvePolicy(mergeChildConfig(source, aggressive));
 
 // Evaluate one update against a resolved policy. The default repository is a
@@ -156,7 +159,11 @@ for (const [name, config, isAggressive] of [
 }
 
 describe('stanlemon/javascript repository', () => {
-  const evaluate = (overrides) => evaluatePolicy(baselineConfig, { repository: thisRepository, ...overrides });
+  const evaluate = (overrides) => evaluatePolicy(repositoryConfig, { repository: thisRepository, ...overrides });
+
+  test('renovate.json extends only the shared configuration', () => {
+    assert.deepEqual(repositoryPresets, ['github>stanlemon/javascript:renovate.json5']);
+  });
 
   for (const dependency of majorDependencies) {
     test(`${dependency.packageName} majors follow the aggressive preset`, async () => {
@@ -179,17 +186,23 @@ describe('stanlemon/javascript repository', () => {
   });
 
   for (const updateType of ['major', 'minor', 'patch']) {
-    test(`Renovate tool ${updateType} updates merge through a PR as soon as CI passes`, async () => {
+    test(`Renovate tool ${updateType} updates merge without a PR three days after release`, async () => {
       const result = await evaluate({ ...renovateTool, updateType });
       assert.equal(result.automerge, true);
-      assert.equal(result.automergeType, 'pr');
-      assert.equal(result.minimumReleaseAge, null);
+      assert.equal(result.automergeType, 'branch');
+      assert.equal(result.minimumReleaseAge, '3 days');
+      assert.equal(result.internalChecksFilter, 'strict', 'no branch before the release age passes');
       assert.deepEqual(result.schedule, ['at any time']);
       assert.equal(result.groupName, null, 'the tool must not wait on a shared group');
-      assert.equal(result.rebaseWhen, 'behind-base-branch');
       assertCiGate(result);
     });
   }
+
+  test('the shared configuration has no rule for the Renovate tool', () => {
+    for (const rule of [...source.packageRules, ...aggressive.packageRules]) {
+      assert.ok(!rule.matchPackageNames?.includes('renovate'), rule.description);
+    }
+  });
 
   test('other repositories keep the baseline review for Renovate tool majors', async () => {
     const result = await evaluatePolicy(baselineConfig, { ...renovateTool, updateType: 'major' });
