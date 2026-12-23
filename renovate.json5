@@ -344,17 +344,17 @@
     {
       // The tests drive Renovate internals, so they must track the Renovate
       // release that the hosted app runs. Merge every update, majors
-      // included, as soon as CI passes. Use PR automerge because branch
-      // automerge stops when a PR already exists.
-      description: 'Merge Renovate validation tool updates in this repository as soon as CI passes.',
+      // included, directly into main three days after release when CI passes.
+      // Renovate opens a PR only if it cannot merge the branch.
+      description: 'Merge Renovate validation tool updates in this repository without a PR after three days.',
       matchRepositories: ['stanlemon/javascript'],
       matchDatasources: ['npm'],
       matchPackageNames: ['renovate'],
-      minimumReleaseAge: null,
+      minimumReleaseAge: '3 days',
       schedule: ['at any time'],
       groupName: null,
       automerge: true,
-      automergeType: 'pr',
+      automergeType: 'branch',
       rebaseWhen: 'behind-base-branch',
     },
   ],

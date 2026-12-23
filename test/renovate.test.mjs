@@ -179,11 +179,12 @@ describe('stanlemon/javascript repository', () => {
   });
 
   for (const updateType of ['major', 'minor', 'patch']) {
-    test(`Renovate tool ${updateType} updates merge through a PR as soon as CI passes`, async () => {
+    test(`Renovate tool ${updateType} updates merge without a PR three days after release`, async () => {
       const result = await evaluate({ ...renovateTool, updateType });
       assert.equal(result.automerge, true);
-      assert.equal(result.automergeType, 'pr');
-      assert.equal(result.minimumReleaseAge, null);
+      assert.equal(result.automergeType, 'branch');
+      assert.equal(result.minimumReleaseAge, '3 days');
+      assert.equal(result.internalChecksFilter, 'strict', 'no branch before the release age passes');
       assert.deepEqual(result.schedule, ['at any time']);
       assert.equal(result.groupName, null, 'the tool must not wait on a shared group');
       assert.equal(result.rebaseWhen, 'behind-base-branch');
