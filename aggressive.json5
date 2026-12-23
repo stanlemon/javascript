@@ -13,7 +13,7 @@
       description: 'Automerge major updates after 21 days and passing CI.',
       matchUpdateTypes: ['major'],
       // Later presets override earlier rules. Exclude runtime updates so the
-      // baseline still requires Node.js major review after seven months.
+      // baseline still requires Node.js major review after 30 days.
       matchDatasources: ['!node-version'],
       minimumReleaseAge: '21 days',
       minimumReleaseAgeBehaviour: 'timestamp-required',

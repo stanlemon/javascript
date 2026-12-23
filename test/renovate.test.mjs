@@ -103,10 +103,10 @@ for (const [name, config, isAggressive] of [
       });
     }
 
-    test('Node runtime majors require review after seven months', async () => {
+    test('Node runtime majors require review after 30 days', async () => {
       const result = await evaluate({ manager: 'nvm', datasource: 'node-version', depName: 'node', packageName: 'node', currentVersion: '24.0.0', updateType: 'major' });
       assert.equal(result.automerge, false);
-      assert.equal(result.minimumReleaseAge, '7 months');
+      assert.equal(result.minimumReleaseAge, '30 days');
       assert.equal(result.groupSlug, 'node-major-updates');
       assertCiGate(result);
     });
@@ -171,10 +171,10 @@ describe('stanlemon/javascript repository', () => {
     });
   }
 
-  test('Node runtime majors still require review after seven months', async () => {
+  test('Node runtime majors still require review after 30 days', async () => {
     const result = await evaluate({ manager: 'nvm', datasource: 'node-version', depName: 'node', packageName: 'node', currentVersion: '24.0.0', updateType: 'major' });
     assert.equal(result.automerge, false);
-    assert.equal(result.minimumReleaseAge, '7 months');
+    assert.equal(result.minimumReleaseAge, '30 days');
     assertCiGate(result);
   });
 

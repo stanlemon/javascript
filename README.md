@@ -29,7 +29,7 @@ To opt in to automatic major updates, add the [aggressive preset](aggressive.jso
 
 The aggressive preset waits until each major release is at least 21 days old. Missing release timestamps block those updates. Renovate merges through a PR after CI passes and refreshes branches that fall behind the base. Failed or pending CI blocks merging. A passing release-age result alone does not count as passing CI.
 
-Node.js runtime majors still require review after seven months. The baseline rules for pre-1.0 minor and patch updates, peers, maintenance, and security fixes still apply.
+Node.js runtime majors still require review, 30 days after a long-term support release. The baseline rules for pre-1.0 minor and patch updates, peers, maintenance, and security fixes still apply.
 
 Keep the baseline alone for repositories that need manual review of major updates. Remove the aggressive entry to return to that policy. Repository-level rules apply after presets and can override these safeguards.
 

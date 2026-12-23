@@ -266,9 +266,10 @@
     },
     {
       // Node.js runtime majors are worth treating even more conservatively than
-      // ordinary package majors. Renovate already understands `engines.node`,
-      // so this rule only adds a long soak period before such majors are even
-      // proposed for review.
+      // ordinary package majors, so they always need review. Renovate already
+      // ignores Node.js releases that are not long-term support (LTS), so this
+      // wait starts at the first LTS release of a major. A longer wait would
+      // delay the upgrade and propose a version without recent security fixes.
       description: 'Hold Node.js major runtime upgrades until they have aged.',
       matchDatasources: [
         'node-version',
@@ -279,7 +280,7 @@
       matchUpdateTypes: [
         'major',
       ],
-      minimumReleaseAge: '7 months',
+      minimumReleaseAge: '30 days',
       automerge: false,
       groupName: 'node.js major updates',
       groupSlug: 'node-major-updates',
