@@ -6,7 +6,7 @@
     "renovate:check": "pnpm run renovate:validate && pnpm test"
   },
   "devDependencies": {
-    "renovate": "45.49.8"
+    "renovate": "45.49.11"
   },
   "packageManager": "pnpm@12.23.0"
 }
