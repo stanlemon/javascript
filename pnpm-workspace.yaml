@@ -1,7 +1,8 @@
 overrides:
-  "glob@>=9.0.0 <14.0.6": "15.0.12"
-  "minimatch@>=7.0.0 <11.0.10": "11.0.25"
+  "glob@>=9.0.0 <15.0.14": "15.0.14"
+  "minimatch@>=7.0.0 <11.0.25": "11.0.25"
   "@yarnpkg/core>tar": "^8.2.2"
+  "tar@>=8.0.0 <8.2.1": "8.2.2"
 # Renovate uses re2 to check regular expressions. The other packages work without their scripts.
 allowBuilds:
   re2: true

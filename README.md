@@ -37,7 +37,7 @@ This repository follows the aggressive policy for its own dependencies. Renovate
 
 Run `pnpm install --frozen-lockfile` to install the locked validation tool, then `pnpm run renovate:check` from the repository root to make sure that both preset schemas are correct and to test both policies. Both checks use the exact Renovate development dependency. Renovate manages updates to that version through `package.json` and `pnpm-lock.yaml`. `pnpm run renovate:validate` runs only the schema validator. `pnpm test` runs only the behavior scenarios.
 
-Tooling overrides select the advisory fixes for affected glob and minimatch versions. They leave older, unaffected callback-based glob consumers unchanged. The schema and behavior checks make sure that this installation works.
+Tooling overrides select the advisory fixes for affected glob, minimatch, and tar versions. They leave older, unaffected callback-based glob consumers unchanged. The schema and behavior checks make sure that this installation works.
 
 The scenarios cover manual and aggressive major upgrades, stable and pre-1.0 updates, Node runtime majors, peers, maintenance, and security fixes. They resolve Renovate defaults and built-in presets before applying its real package rules, so valid configuration changes that alter these policies fail CI.
 
